@@ -4,6 +4,8 @@ Protótipo de plataforma de recomendação de consórcios com apoio de inteligê
 
 > ⚠️ **Todos os dados e todas as decisões são fictícios.** Isto é uma demonstração acadêmica e **não é análise de crédito real**. Os consórcios do catálogo não são ofertas reais e nada aqui garante contemplação.
 
+**Versão:** v1.0 · **Acesso online:** https://consorcio123-demo.streamlit.app (entrada com conta Microsoft pessoal; veja a seção [Publicação na internet](#publicação-na-internet))
+
 ## O que o sistema faz
 
 | Funcionalidade | Onde |
@@ -12,10 +14,13 @@ Protótipo de plataforma de recomendação de consórcios com apoio de inteligê
 | Cadastro do perfil financeiro (9 campos) com validação | página **Meu perfil** |
 | Decisão Aprovado/Recusado com probabilidade, motivo e fatores individuais | página **Resultado** |
 | Recomendação de consórcios do catálogo, com justificativa | página **Resultado** |
+| Sugestões de ajuste para reverter uma recusa | páginas **Resultado** e **Simulador** |
 | Simulação de cenários (crédito, prazo, entrada, dívidas) | página **Simulador** |
 | Cadastro de produtos (listar, adicionar, editar, excluir) | página **Catálogo** |
 | Indicadores gerais do sistema (sem dados individuais) | página **Acompanhamento** |
 | Consulta e exclusão dos próprios dados | página **Minha conta** |
+
+O passo a passo de cada tela está em [docs/MANUAL_DAS_TELAS.md](docs/MANUAL_DAS_TELAS.md).
 
 ## Como a decisão é tomada
 
@@ -39,6 +44,11 @@ Indicadores calculados a partir do perfil:
 | Crédito sobre renda anual | crédito ÷ (renda × 12) |
 
 A taxa administrativa usada é fictícia (15%).
+
+### Ranking e sugestões
+
+- **Ranking do catálogo:** só entram consórcios da mesma categoria do objetivo. A nota (0 a 100) soma a proximidade do crédito (50 pontos), a do prazo (25) e o peso da parcela na renda (25). A nota da parcela cai até zero quando o comprometimento chega a 80% (o dobro do limite).
+- **Sugestões de ajuste:** o sistema testa mudanças (crédito menor, entrada maior, prazo maior, dívidas menores) com a própria decisão e só sugere o que realmente aprova. Cada sugestão vale sozinha, salvo indicação em contrário.
 
 ### Dados de treino e métricas
 
@@ -69,6 +79,7 @@ No **sistema completo** (política + modelo), sobre os 2.000 perfis de teste, a 
 - Os fatores explicam a decisão do modelo para aquele perfil, mas não são uma justificativa jurídica.
 - O catálogo pode ser editado por qualquer usuário logado (não há papéis de administrador).
 - O e-mail da conta Microsoft fica registrado no banco de dados. Use dados fictícios no perfil. A página **Minha conta** permite excluir tudo.
+- No site publicado, o banco de dados fica no servidor e pode ser recriado quando o app reinicia; perfis gravados lá não são permanentes.
 
 ## Requisitos
 
@@ -105,7 +116,9 @@ python -m streamlit run app.py
 
 O navegador abre em `http://localhost:8501`. Para encerrar, aperte **Ctrl + C** no terminal.
 
-Na **primeira execução**, o sistema cria sozinho o banco `consorcio.db`, carrega o catálogo de `consorcios.csv` e treina o modelo (alguns segundos, gerando `modelo_v3_2.joblib`). Esses arquivos ficam só no computador de quem roda e não vão para o GitHub. Para recomeçar do zero, feche o sistema e apague o `consorcio.db`.
+Na **primeira execução**, o sistema cria sozinho o banco `consorcio.db`, carrega o catálogo de `consorcios.csv`, cria 4 perfis de demonstração (eles aparecem nos totais da página **Acompanhamento**) e treina o modelo (alguns segundos, gerando `modelo_v3_2.joblib`). Esses arquivos ficam só no computador de quem roda e não vão para o GitHub. Para recomeçar do zero, feche o sistema e apague o `consorcio.db`.
+
+Depois de atualizar o código (`git pull`), **pare o app (Ctrl + C) e rode de novo**: o Streamlit pode continuar usando a versão antiga dos arquivos.
 
 ### Modo sem login (demonstração)
 
@@ -115,7 +128,7 @@ Para testar sem configurar a Microsoft, abra o `app.py` e deixe no topo:
 LOGIN_ATIVO = False
 ```
 
-O sistema abre direto com o usuário de demonstração `demo@local`. Para voltar ao login, use `LOGIN_ATIVO = True`.
+O sistema abre direto com o usuário de demonstração `demo@local`. Para voltar ao login, use `LOGIN_ATIVO = True`. Este é o **plano B** da demonstração ao vivo.
 
 ## Configuração do login Microsoft
 
@@ -145,7 +158,27 @@ Para gerar o `cookie_secret`:
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-> 🔒 **O `secrets.toml` nunca vai para o GitHub** (o `.gitignore` o protege). Não envie o arquivo por e-mail ou mensagem. Se o segredo vazar, apague-o no Azure e crie outro.
+> 🔒 **O `secrets.toml` nunca vai para o GitHub** (o `.gitignore` o protege). Não envie o arquivo por e-mail ou mensagem, nem cole os valores em conversas ou capturas de tela. Se o segredo vazar, apague-o no Azure, crie outro e troque nos dois lugares (arquivo local e site publicado).
+
+## Publicação na internet
+
+O sistema também roda no **Streamlit Community Cloud**, em https://consorcio123-demo.streamlit.app.
+
+- **Cópia de publicação:** o serviço exige acesso de administradora ao repositório. Como o repositório oficial é de conta pessoal da outra pessoa da equipe, o app é publicado a partir de uma **cópia privada** (`consorcio123-web`), mantida em sincronia com o repositório oficial.
+- **Configurações do app** (em *Settings*, no Streamlit): Python 3.14, arquivo principal `app.py` e os segredos do login na aba **Secrets**, no mesmo formato do `secrets.toml` acima, mas com
+  `redirect_uri = "https://consorcio123-demo.streamlit.app/oauth2callback"`.
+- **Azure:** o endereço `https://consorcio123-demo.streamlit.app/oauth2callback` precisa estar cadastrado em *Authentication > Web*, junto com o endereço do localhost.
+- **Atualizar o site depois de uma correção:**
+
+```powershell
+git pull --no-rebase --no-edit
+git push
+git push publicacao main
+```
+
+O primeiro `git push` envia ao repositório oficial (`origin`); o segundo, à cópia que alimenta o site (`publicacao`). O site se atualiza sozinho em poucos minutos.
+
+- **Antes de uma apresentação:** abra o endereço uns 10 minutos antes, porque apps inativos dormem.
 
 ## Roteiro de demonstração (perfis de teste)
 
@@ -161,11 +194,13 @@ Preencha na página **Meu perfil** e clique em **Avaliar perfil**:
 | 6 | 6.000 | Servidor público | 60 | 400 | Não | 20.000 | Veículo | 80.000 | 60 | **Aprovado**, cerca de 95%, com recomendações de Veículo |
 | 7 | 5.000 | CLT | 48 | 300 | Não | 5.000 | Serviço | 20.000 | 36 | **Aprovado**, cerca de 99,5%, com recomendações de Serviço |
 
-**Sugestão de roteiro:**
+**Sugestão de roteiro (cerca de 10 minutos):**
 
 1. Avalie o perfil 1 e mostre a decisão, os fatores e as recomendações.
-2. Avalie o perfil 2 (recusado, na fronteira) e abra o **Simulador**: aumente a entrada ou o prazo e observe a probabilidade mudar.
-3. Mostre **Acompanhamento**, **Catálogo** e **Minha conta**.
+2. Avalie o perfil 2 (recusado, na fronteira) e abra o **Simulador**: aumente a entrada ou o prazo e observe a probabilidade mudar até virar aprovado.
+3. Mostre **Acompanhamento**, **Catálogo** (adicione e exclua um consórcio de teste) e **Minha conta**. Deixe a exclusão de dados por último, porque ela apaga os seus perfis.
+
+O roteiro completo, com horários e o plano B, está em [docs/PLANO_DE_TESTES.md](docs/PLANO_DE_TESTES.md).
 
 ## Estrutura do projeto
 
@@ -174,7 +209,7 @@ consorcio123/
 ├── app.py                  login Microsoft e navegação entre páginas
 ├── formatacao.py           formatação de moeda e porcentagem na tela
 ├── banco.py                banco SQLite (usuários, perfis, catálogo, recomendações)
-├── recomendador.py         validação, indicadores, decisão e ranking
+├── recomendador.py         validação, indicadores, decisão, ranking e sugestões
 ├── modelo.py               modelo de IA (treino, métricas e uso)
 ├── dados_sinteticos.py     geração dos 10.000 perfis fictícios de treino
 ├── consorcios.csv          catálogo inicial de consórcios fictícios
@@ -186,7 +221,7 @@ consorcio123/
 │   ├── catalogo.py         Catálogo
 │   ├── acompanhamento.py   Acompanhamento
 │   └── conta.py            Minha conta
-├── docs/                   documentação técnica
+├── docs/                   documentação técnica e manual das telas
 ├── teste_*.py              scripts de teste
 └── .streamlit/
     └── secrets.toml.example   modelo do arquivo de segredos
@@ -220,6 +255,8 @@ Para conferir se um arquivo Python está escrito corretamente (não imprime nada
 python -m py_compile paginas/simulador.py
 ```
 
+Os testes de tela (casos, divisão entre as duas pessoas da equipe e resultados) estão em [docs/PLANO_DE_TESTES.md](docs/PLANO_DE_TESTES.md). Problemas encontrados e melhorias sugeridas ficam em [docs/PROBLEMAS.md](docs/PROBLEMAS.md).
+
 ## Problemas comuns
 
 | Sintoma | O que fazer |
@@ -229,12 +266,23 @@ python -m py_compile paginas/simulador.py
 | `Port 8501 is already in use` | Feche o outro Streamlit ou use `--server.port 8502` |
 | O navegador não abre | Abra `http://localhost:8501` manualmente |
 | Erro de login Microsoft | Confira o `.streamlit/secrets.toml` e se o endereço de retorno no Azure é `http://localhost:8501/oauth2callback` |
+| No site publicado, o login volta para `localhost` | O `redirect_uri` da aba **Secrets** do Streamlit ainda está com o endereço local: troque pelo do `.streamlit.app` e reinicie o app |
+| Aviso de "função pendente" ou "ainda não existe" em alguma página | O código está desatualizado: rode `git pull` e **reinicie o app** (Ctrl + C e rodar de novo) |
 | A primeira execução demora | É o treino do modelo (alguns segundos); as seguintes são rápidas |
 | Quero recomeçar do zero | Feche o sistema e apague o `consorcio.db` |
 
 ## Documentação
 
-Veja a pasta `docs/` para o contrato técnico entre as partes do projeto, a comparação entre os modelos de IA e os demais documentos técnicos (arquitetura, modelo de dados, plano de testes e backlog).
+Na pasta `docs/`:
+
+| Documento | Conteúdo |
+| --- | --- |
+| [MANUAL_DAS_TELAS.md](docs/MANUAL_DAS_TELAS.md) | Como usar cada tela |
+| [CONTRATO.md](docs/CONTRATO.md) | Contrato técnico entre as duas partes do projeto (v3.3) |
+| [ARQUITETURA.md](docs/ARQUITETURA.md) | Arquitetura, modelo de dados e fluxos (diagramas) |
+| [comparacao_modelos.md](docs/comparacao_modelos.md) | Comparação entre os modelos de IA testados |
+| [PLANO_DE_TESTES.md](docs/PLANO_DE_TESTES.md) | Casos de teste, divisão e roteiro da demonstração |
+| [PROBLEMAS.md](docs/PROBLEMAS.md) | Registro de problemas e melhorias |
 
 ## Equipe
 
