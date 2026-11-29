@@ -60,6 +60,8 @@ Matriz de confusão (linhas: situação real; colunas: decisão do modelo):
 | **Era recusado** | 210 | 74 |
 | **Era aprovado** | 40 | 847 |
 
+No **sistema completo** (política + modelo), sobre os 2.000 perfis de teste, a acurácia é de **92,2%**, a precisão de 92,0% e a revocação de 91,1% (matriz: 996 recusados certos, 74 aprovados errados, 83 recusados errados e 847 aprovados certos). A precisão é igual à da faixa intermediária porque a política só acrescenta recusas.
+
 ### Limitações
 
 - O modelo aprende **a fórmula usada para rotular os dados fictícios**, e não a realidade do crédito. A acurácia mostra que ele reproduz bem essa regra, e não que avalia crédito de verdade.
@@ -71,7 +73,7 @@ Matriz de confusão (linhas: situação real; colunas: decisão do modelo):
 ## Requisitos
 
 - Windows (testado), com **PowerShell**
-- **Python 3.14** (testado na versão 3.14.10)
+- **Python 3.13 ou 3.14** (testado nas versões 3.13 e 3.14.10)
 - **Git**
 - Conta Microsoft pessoal, apenas se for usar o login (veja o modo sem login abaixo)
 

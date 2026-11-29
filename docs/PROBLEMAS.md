@@ -33,6 +33,8 @@ Verificado em 24/11 pelo teste_consistencia_politica.py: as duas versões da reg
 
 Problemas abertos de gravidade Alta ou Média: **0**.
 
+CT-24 (reprodutibilidade): A (Python 3.14.10, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1) e B (Python 3.13.[x], numpy [versão], pandas [versão], scikit-learn [versão]) obtiveram as mesmas métricas: faixa intermediária 90,3% e sistema completo 92,2% ([[996, 74], [83, 847]]).
+
 ### Comportamentos conhecidos (não são defeitos)
 
 - Os 4 perfis de demonstração criados pelo `banco.py` entram nos números da página **Acompanhamento** (por isso o CT-46, "banco vazio", ficou N/A).
