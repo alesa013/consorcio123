@@ -52,7 +52,7 @@ Ordem dos campos: renda / vínculo / meses de vínculo / dívidas / restrição 
 
 | ID | Pri. | O que testar | Passos | Resultado esperado | Situação |
 | --- | --- | --- | --- | --- | --- |
-| CT-01 | A | Instalação limpa | Em uma pasta nova (de preferência em outro computador), seguir o `README.md`: clonar, criar o ambiente, instalar e rodar | O sistema abre sem erro; a primeira execução cria `consorcio.db` e `modelo_v3_2.joblib` | OK |
+| CT-01 | A | Instalação limpa | Em uma pasta nova (de preferência em outro computador), seguir o `README.md`: clonar, criar o ambiente, instalar e rodar | O sistema abre sem erro; a primeira execução cria `consorcio.db` e `modelo_v3_2.joblib` | OK (Alessandra, 24/11): pasta nova na mesma máquina; falta repetir em outra máquina|
 | CT-02 | M | Modo sem login | Deixar `LOGIN_ATIVO = False` e rodar | Entra como "Usuário de demonstração" (`demo@local`) | |
 | CT-03 | A | Login Microsoft | Clicar em **Entrar com Microsoft** | Mostra nome e e-mail na barra lateral | |
 | CT-04 | A | Logout | Clicar em **Sair** | Volta à tela de entrada; sem login, o formulário não aparece | |
@@ -127,7 +127,7 @@ Ordem dos campos: renda / vínculo / meses de vínculo / dívidas / restrição 
 | --- | --- | --- | --- | --- | --- |
 | CT-44 | A | Números corretos | Rodar `python -c "import banco; print(banco.resumo_dashboard())"` e comparar com a página | Os valores são iguais | OK |
 | CT-45 | M | Atualização | Avaliar um novo perfil e clicar em **Atualizar números** | O total de perfis sobe | OK |
-| CT-46 | M | Banco vazio | Com o banco sem perfis | Mensagem informando que não há avaliações | Alessandra - 24/11/2026 |
+| CT-46 | M | Banco vazio | Com o banco sem perfis | Mensagem informando que não há avaliações | N/A (Alessandra, 24/11): os perfis de demonstração criados pelo iniciar_banco() impedem o banco vazio |
 | CT-47 | A | Privacidade | Olhar a página inteira | Nenhum e-mail nem dado individual aparece | OK |
 
 ### 6.8 Minha conta
